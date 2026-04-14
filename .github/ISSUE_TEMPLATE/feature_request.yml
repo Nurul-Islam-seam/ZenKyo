@@ -1,0 +1,47 @@
+name: Feature request
+description: Propose a new capability
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What user outcome should this feature improve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Include UI, data model, and API/Firebase details.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - [ ] Criterion 1
+        - [ ] Criterion 2
+    validations:
+      required: true
+
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Suggested phase
+      options:
+        - Phase 1 - Foundations
+        - Phase 2 - Lessons & Data
+        - Phase 3 - Learning Loops
+        - Phase 4 - Intelligence & Personalization
+        - Phase 5 - Scale & Quality
+
+  - type: input
+    id: dependencies
+    attributes:
+      label: Dependencies
+      placeholder: Firebase rules, index, migration, etc.

@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: /users/{uid}
+    // Fields: uid, displayName, email, photoURL, language, theme, streak, lastActive, xp, level
+    //
+    // Collection: /lessons/{lessonId}
+    // Fields: id, title, description, order
+    //
+    // Collection: /kanji/{kanjiId}
+    // Fields: character, meaning_en, meaning_bn, onyomi, kunyomi, stroke_order_url, mnemonic_en, mnemonic_bn, lesson_id
+    //
+    // Collection: /vocabulary/{vocabId}
+    // Fields: word, reading, meaning_en, meaning_bn, audio_url, type, lesson_id
+    //
+    // Collection: /grammar/{grammarId}
+    // Fields: title, explanation_en, explanation_bn, examples, lesson_id
+    //
+    // Collection: /progress/{progressId}
+    // Fields: uid, item_id, item_type, mastery_level, last_reviewed, next_review
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "nurulislamseam.champion@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+             data.uid is string &&
+             data.email is string &&
+             data.email.size() < 100;
+    }
+
+    function isValidProgress(data) {
+      return data.keys().hasAll(['uid', 'item_id', 'item_type']) &&
+             data.uid == request.auth.uid &&
+             data.item_id is string &&
+             data.item_type in ['kanji', 'vocab', 'grammar', 'kana'];
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && isValidUser(request.resource.data) && (request.resource.data.role == 'user' || isAdmin());
+      allow update: if isOwner(uid) && isValidUser(request.resource.data) && (request.resource.data.role == resource.data.role || isAdmin());
+
+      match /progress/{progressId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+
+      match /reviews/{reviewId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+    }
+
+    match /lessons/{lessonId} {
+      allow read: if true;
+      allow write: if isAdmin();
+
+      match /kanji/{kanjiId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+
+      match /vocab/{vocabId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+
+      match /grammar/{grammarId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+
+    match /kanji/{kanjiId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /vocabulary/{vocabId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /grammar/{grammarId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /progress/{progressId} {
+      allow read: if isAuthenticated() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidProgress(request.resource.data);
+      allow update: if isAuthenticated() && (resource.data.uid == request.auth.uid) && isValidProgress(request.resource.data);
+      allow delete: if isAuthenticated() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

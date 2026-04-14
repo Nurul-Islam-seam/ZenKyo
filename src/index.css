@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Hind Siliguri", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
+  --font-bengali: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+  --font-jp: "Noto Sans JP", sans-serif;
+
+  --color-primary: #E63946;
+  --color-secondary: #C05556;
+  --color-tertiary: #008B81;
+  --color-neutral: #0F172A;
+
+  /* Theme-specific variables will be defined in layers */
+}
+
+@layer base {
+  :root {
+    --bg-color: #F3FCF0;
+    --surface-color: #FFFFFF;
+    --surface-variant: #F1F5F9;
+    --text-color: #0F172A;
+    --text-muted: #64748B;
+    --glow-color: rgba(230, 57, 70, 0.1);
+  }
+
+  .dark {
+    --bg-color: #0B1326;
+    --surface-color: #141E33;
+    --surface-variant: #1E293B;
+    --text-color: #F8FAFC;
+    --text-muted: #94A3B8;
+    --glow-color: rgba(230, 57, 70, 0.3);
+  }
+
+  body {
+    @apply bg-[var(--bg-color)] text-[var(--text-color)] transition-colors duration-300 font-sans;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary text-white px-6 py-3 rounded-xl font-bold transition-all hover:bg-primary/90 focus:ring-4 focus:ring-primary/20 active:scale-95;
+  }
+
+  .btn-secondary {
+    @apply bg-secondary text-white px-6 py-3 rounded-xl font-bold transition-all hover:bg-secondary/90 focus:ring-4 focus:ring-secondary/20 active:scale-95;
+  }
+
+  .btn-tertiary {
+    @apply bg-tertiary text-white px-6 py-3 rounded-xl font-bold transition-all hover:bg-tertiary/90 focus:ring-4 focus:ring-tertiary/20 active:scale-95;
+  }
+
+  .btn-ghost {
+    @apply text-[var(--text-color)] px-6 py-3 rounded-xl font-bold transition-all hover:bg-[var(--surface-variant)] active:scale-95;
+  }
+
+  .card-zen {
+    @apply bg-[var(--surface-color)] rounded-3xl p-8 shadow-sm transition-all hover:shadow-md;
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+  }
+
+  .dark .card-zen {
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.2);
+  }
+
+  .input-zen {
+    @apply bg-[var(--surface-variant)] text-[var(--text-color)] px-6 py-4 rounded-2xl border-none outline-none transition-all focus:ring-4 focus:ring-primary/10 w-full;
+  }
+
+  .label-zen {
+    @apply text-xs font-bold uppercase tracking-[0.2em] text-[var(--text-muted)];
+  }
+
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+
+  .rotate-y-180 {
+    transform: rotateY(180deg);
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .zen-nocturne-bg {
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgba(230, 57, 70, 0.14), transparent 55%),
+      radial-gradient(900px 500px at -15% 90%, rgba(0, 139, 129, 0.12), transparent 50%),
+      linear-gradient(180deg, var(--bg-color) 0%, rgba(11, 19, 38, 0.95) 100%);
+  }
+
+  .zen-glass {
+    background: color-mix(in srgb, var(--surface-color) 85%, transparent);
+    border: 1px solid color-mix(in srgb, var(--text-muted) 25%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .zen-image-panel {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.5rem;
+  }
+
+  .zen-image-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(11, 19, 38, 0) 0%, rgba(11, 19, 38, 0.75) 100%);
+    pointer-events: none;
+  }
+
+  .jp-single-line {
+    font-family: var(--font-jp);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.1;
+  }
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 10px var(--glow-color); }
+  50% { box-shadow: 0 0 20px var(--glow-color); }
+}
+
+.glow-primary:focus {
+  animation: glow 2s infinite;
+}

@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile and settings",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "language": { "type": "string", "enum": ["en", "bn", "jp"] },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "streak": { "type": "integer" },
+        "lastActive": { "type": "string", "format": "date-time" },
+        "xp": { "type": "integer" },
+        "level": { "type": "integer" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "A structured JLPT N5 lesson",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "order": { "type": "integer" }
+      },
+      "required": ["id", "title", "order"]
+    },
+    "Kanji": {
+      "title": "Kanji",
+      "description": "Kanji character data",
+      "type": "object",
+      "properties": {
+        "character": { "type": "string" },
+        "meaning_en": { "type": "string" },
+        "meaning_bn": { "type": "string" },
+        "onyomi": { "type": "array", "items": { "type": "string" } },
+        "kunyomi": { "type": "array", "items": { "type": "string" } },
+        "stroke_order_url": { "type": "string" },
+        "mnemonic_en": { "type": "string" },
+        "mnemonic_bn": { "type": "string" },
+        "lesson_id": { "type": "integer" }
+      },
+      "required": ["character", "lesson_id"]
+    },
+    "Vocabulary": {
+      "title": "Vocabulary",
+      "description": "Vocabulary word data",
+      "type": "object",
+      "properties": {
+        "word": { "type": "string" },
+        "reading": { "type": "string" },
+        "meaning_en": { "type": "string" },
+        "meaning_bn": { "type": "string" },
+        "audio_url": { "type": "string" },
+        "type": { "type": "string" },
+        "lesson_id": { "type": "integer" }
+      },
+      "required": ["word", "reading", "lesson_id"]
+    },
+    "Grammar": {
+      "title": "Grammar",
+      "description": "Grammar point explanation",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "explanation_en": { "type": "string" },
+        "explanation_bn": { "type": "string" },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "jp": { "type": "string" },
+              "en": { "type": "string" },
+              "bn": { "type": "string" }
+            }
+          }
+        },
+        "lesson_id": { "type": "integer" }
+      },
+      "required": ["title", "lesson_id"]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Tracks user progress on items",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "item_id": { "type": "string" },
+        "item_type": { "type": "string", "enum": ["kanji", "vocab", "grammar"] },
+        "mastery_level": { "type": "integer" },
+        "last_reviewed": { "type": "string", "format": "date-time" },
+        "next_review": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "item_id", "item_type"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "UserProfile",
+      "description": "User profile documents"
+    },
+    "/lessons/{lessonId}": {
+      "schema": "Lesson",
+      "description": "Lesson metadata"
+    },
+    "/kanji/{kanjiId}": {
+      "schema": "Kanji",
+      "description": "Kanji data"
+    },
+    "/vocabulary/{vocabId}": {
+      "schema": "Vocabulary",
+      "description": "Vocabulary data"
+    },
+    "/grammar/{grammarId}": {
+      "schema": "Grammar",
+      "description": "Grammar data"
+    },
+    "/progress/{progressId}": {
+      "schema": "UserProgress",
+      "description": "User progress tracking"
+    }
+  }
+}
